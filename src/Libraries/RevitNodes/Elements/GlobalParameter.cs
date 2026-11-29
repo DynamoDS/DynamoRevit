@@ -1,5 +1,6 @@
 ﻿using System;
 using Autodesk.DesignScript.Runtime;
+using Autodesk.Revit.DB;
 using Dynamo.Graph.Nodes;
 using DynamoServices;
 using Revit.GeometryConversion;
@@ -194,10 +195,9 @@ namespace Revit.Elements
                             .GetFormatOptions(specTypeId)
                             .GetUnitTypeId();
                         if (
-                            unitTypeId
-                            is UnitTypeId.SlopeDegree
-                                or UnitTypeId.Celsius
-                                or UnitTypeId.Fahrenheit
+                            unitTypeId.Equals(UnitTypeId.SlopeDegrees)
+                                || unitTypeId.Equals(UnitTypeId.Celsius)
+                                || unitTypeId.Equals(UnitTypeId.Fahrenheit)
                         )
                         {
                             return UnitUtils.ConvertFromInternalUnits(
@@ -262,18 +262,19 @@ namespace Revit.Elements
                         .Instance.CurrentDBDocument.GetUnits()
                         .GetFormatOptions(specTypeId)
                         .GetUnitTypeId();
+                    var valueToSet;
+
                     if (
-                        unitTypeId
-                        is UnitTypeId.SlopeDegree
-                            or UnitTypeId.Celsius
-                            or UnitTypeId.Fahrenheit
+                        unitTypeId.Equals(UnitTypeId.SlopeDegrees)
+                            || unitTypeId.Equals(UnitTypeId.Celsius)
+                            || unitTypeId.Equals(UnitTypeId.Fahrenheit)
                     )
                     {
-                        dValue = UnitUtils.ConvertFromInternalUnits(dValue, unitTypeId);
+                        valueToSet = UnitUtils.ConvertToInternalUnits(dValue, unitTypeId);
                     }
                     else
                     {
-                        var valueToSet = dValue * UnitConverter.DynamoToHostFactor(specTypeId);
+                        valueToSet = dValue * UnitConverter.DynamoToHostFactor(specTypeId);
                     }
 
                     parameter.InternalGlobalParameter.SetValue(

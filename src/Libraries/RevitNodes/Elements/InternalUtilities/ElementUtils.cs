@@ -103,10 +103,9 @@ namespace Revit.Elements.InternalUtilities
                         .GetFormatOptions(specTypeId)
                         .GetUnitTypeId();
                     if (
-                        unitTypeId
-                        is UnitTypeId.SlopeDegree
-                            or UnitTypeId.Celsius
-                            or UnitTypeId.Fahrenheit
+                        unitTypeId.Equals(UnitTypeId.SlopeDegrees)
+                            || unitTypeId.Equals(UnitTypeId.Celsius)
+                            || unitTypeId.Equals(UnitTypeId.Fahrenheit)
                     )
                     {
                         result = UnitUtils.ConvertFromInternalUnits(param.AsDouble(), unitTypeId);
@@ -176,13 +175,19 @@ namespace Revit.Elements.InternalUtilities
                 .Instance.CurrentDBDocument.GetUnits()
                 .GetFormatOptions(specTypeId)
                 .GetUnitTypeId();
-            if (unitTypeId is UnitTypeId.SlopeDegree or UnitTypeId.Celsius or UnitTypeId.Fahrenheit)
+            var valueToSet;
+
+            if (
+                unitTypeId.Equals(UnitTypeId.SlopeDegrees) 
+                    || unitTypeId.Equals(UnitTypeId.Celsius) 
+                    || unitTypeId.Equals(UnitTypeId.Fahrenheit)
+            )    
             {
-                var valueToSet = UnitUtils.ConvertFromInternalUnits(param.AsDouble(), unitTypeId);
+                valueToSet = UnitUtils.ConvertToInternalUnits(param.AsDouble(), unitTypeId);
             }
             else
             {
-                var valueToSet =
+                valueToSet =
                     value * UnitConverter.DynamoToHostFactor(param.Definition.GetDataType());
             }
 
