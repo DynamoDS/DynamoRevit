@@ -90,4 +90,18 @@
         <Copy SourceFiles="@(RevitBuildFiles)"
               DestinationFiles="@(RevitBuildFiles->'$(BundleOutputPath)Contents\%(RecursiveDir)%(Filename)%(Extension)')" />
     </Target>
+    <Target Name="publish_bundle_dependencies" AfterTargets="publish_bundle">
+        <PropertyGroup>
+            <BundleDependenciesFolder Condition="'$(BundleDependenciesFolder)' == ''">$(MSBuildProjectDirectory)\bundle_dependencies\</BundleDependenciesFolder>
+            <RequireBundleDependencies Condition="'$(RequireBundleDependencies)' == ''">false</RequireBundleDependencies>
+            <PythonDependenciesZip>$(BundleDependenciesFolder)pythonDependencies.zip</PythonDependenciesZip>
+            <PackagesZip>$(BundleDependenciesFolder)packages.zip</PackagesZip>
+            <BundleDependenciesMessage>pythonDependencies.zip and packages.zip must be in $(BundleDependenciesFolder) to include Python and packages in the bundle. See src\DADynamoApp\bundle_dependencies\README.md.</BundleDependenciesMessage>
+        </PropertyGroup>
+        <Error Condition="'$(RequireBundleDependencies)' == 'true' And (!Exists('$(PythonDependenciesZip)') Or !Exists('$(PackagesZip)'))" Text="$(BundleDependenciesMessage)" />
+        <Warning Condition="!Exists('$(PythonDependenciesZip)') Or !Exists('$(PackagesZip)')" Text="$(BundleDependenciesMessage)" />
+        <RemoveDir Directories="$(BundleOutputPath)deps" Condition="Exists('$(PythonDependenciesZip)') Or Exists('$(PackagesZip)')" />
+        <Unzip Condition="Exists('$(PythonDependenciesZip)')" SourceFiles="$(PythonDependenciesZip)" DestinationFolder="$(BundleOutputPath)deps\pythonDependencies" />
+        <Unzip Condition="Exists('$(PackagesZip)')" SourceFiles="$(PackagesZip)" DestinationFolder="$(BundleOutputPath)deps\packages" />
+    </Target>
 </Project>
