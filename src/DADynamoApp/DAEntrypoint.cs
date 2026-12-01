@@ -38,7 +38,21 @@ namespace DADynamoApp
 
         private string LoadMessage;
         private string WorkItemFolder;
+        private string DependenciesRoot;
         private readonly string PythonDllFolder = "pythonDependencies";
+
+        // Callers may still pass pythonDependencies and packages with the work item; otherwise use the copies shipped in the bundle.
+        internal static string ResolveDependenciesRoot()
+        {
+            var workItemFolder = Directory.GetCurrentDirectory();
+            if (Directory.Exists(Path.Combine(workItemFolder, "pythonDependencies")))
+            {
+                return workItemFolder;
+            }
+
+            var bundleRoot = Directory.GetParent(Directory.GetParent(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)).FullName).FullName;
+            return Path.Combine(bundleRoot, "deps");
+        }
 
 
         private List<IUpdater> Updaters = [];
@@ -60,6 +74,8 @@ namespace DADynamoApp
 
             WorkItemFolder = Directory.GetCurrentDirectory();
             Console.WriteLine($"<<!>> Work folder is '{WorkItemFolder}'");
+            DependenciesRoot = ResolveDependenciesRoot();
+            Console.WriteLine($"<<!>> Dependencies root is '{DependenciesRoot}'");
 
             DynamoRevitPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             DynamoPath = Directory.GetParent(DynamoRevitPath).FullName;
@@ -319,7 +335,7 @@ namespace DADynamoApp
 
             DynamoPlayerLogger.Initialize(playerHost);
 
-            workflows.LoadDependencies(new GraphTarget() { DependenciesPath = WorkItemFolder });
+            workflows.LoadDependencies(new GraphTarget() { DependenciesPath = DependenciesRoot });
 
             var dynHandler = new Handler(playerHost, [new DARunGraphController(controller, model, WorkItemFolder)]);
 
@@ -543,7 +559,7 @@ namespace DADynamoApp
             try
             {
                 // Preload all python assemblies at the PythonDllFolder.
-                foreach (var pyDll in Directory.EnumerateFiles(Path.Combine(WorkItemFolder, PythonDllFolder), "*.dll"))
+                foreach (var pyDll in Directory.EnumerateFiles(Path.Combine(DependenciesRoot, PythonDllFolder), "*.dll"))
                 {
                     Assembly.LoadFrom(pyDll);
                 }
