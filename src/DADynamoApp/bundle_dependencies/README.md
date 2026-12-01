@@ -11,7 +11,7 @@ The Design Automation bundle carries the Python runtime files and the default Dy
 
 Rules
 - The zips must have no extra top-level folder. `pythonDependencies.zip` has the two DLLs at its root, and `packages.zip` has the package folders at its root.
-- Get the current files from the owner of the Dynamo on Automation API work (Jira AUTOAPI-517, AUTOAPI-519). Do not rebuild them from unreviewed sources: they ship in the bundle.
+- Get the current files from the maintainers of the Design Automation bundle. Do not rebuild them from unreviewed sources: they ship in the bundle.
 - To use another folder, pass `-p:BundleDependenciesFolder=<full path>` to the build.
 - To fail the build when a zip is missing, pass `-p:RequireBundleDependencies=true`. By default a missing zip gives a warning.
 
