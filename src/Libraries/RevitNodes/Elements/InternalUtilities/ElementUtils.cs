@@ -97,7 +97,25 @@ namespace Revit.Elements.InternalUtilities
                     result = param.AsInteger();
                     break;
                 case StorageType.Double:
-                    result = param.AsDouble() * Revit.GeometryConversion.UnitConverter.HostToDynamoFactor(param.Definition.GetDataType());
+                    var specTypeId = param.Definition.GetDataType();
+                    var unitTypeId = DocumentManager
+                        .Instance.CurrentDBDocument.GetUnits()
+                        .GetFormatOptions(specTypeId)
+                        .GetUnitTypeId();
+                    if (
+                        unitTypeId.Equals(UnitTypeId.SlopeDegrees)
+                            || unitTypeId.Equals(UnitTypeId.Celsius)
+                            || unitTypeId.Equals(UnitTypeId.Fahrenheit)
+                    )
+                    {
+                        result = UnitUtils.ConvertFromInternalUnits(param.AsDouble(), unitTypeId);
+                    }
+                    else
+                    {
+                        result =
+                            param.AsDouble()
+                            * Revit.GeometryConversion.UnitConverter.HostToDynamoFactor(specTypeId);
+                    }
                     break;
                 default:
                     throw new Exception(string.Format(Properties.Resources.ParameterWithoutStorageType, param));
@@ -152,7 +170,26 @@ namespace Revit.Elements.InternalUtilities
             if (param.StorageType != StorageType.Integer && param.StorageType != StorageType.Double)
                 throw new Exception(Properties.Resources.ParameterStorageNotNumber);
 
-            var valueToSet = value * UnitConverter.DynamoToHostFactor(param.Definition.GetDataType());
+            var specTypeId = param.Definition.GetDataType();
+            var unitTypeId = DocumentManager
+                .Instance.CurrentDBDocument.GetUnits()
+                .GetFormatOptions(specTypeId)
+                .GetUnitTypeId();
+            var valueToSet;
+
+            if (
+                unitTypeId.Equals(UnitTypeId.SlopeDegrees) 
+                    || unitTypeId.Equals(UnitTypeId.Celsius) 
+                    || unitTypeId.Equals(UnitTypeId.Fahrenheit)
+            )    
+            {
+                valueToSet = UnitUtils.ConvertToInternalUnits(param.AsDouble(), unitTypeId);
+            }
+            else
+            {
+                valueToSet =
+                    value * UnitConverter.DynamoToHostFactor(param.Definition.GetDataType());
+            }
 
             param.Set(valueToSet);
         }
@@ -169,12 +206,10 @@ namespace Revit.Elements.InternalUtilities
         [SupressImportIntoVM]
         public static void SetParameterValue(Autodesk.Revit.DB.Parameter param, int value)
         {
-            if (param.StorageType != StorageType.Integer && param.StorageType != StorageType.Double)
-                throw new Exception(Properties.Resources.ParameterStorageNotNumber);
+            if (param.StorageType != StorageType.Integer)
+                throw new Exception(Properties.Resources.ParameterStorageNotInteger);
 
-            var valueToSet = value * UnitConverter.DynamoToHostFactor(param.Definition.GetDataType());
-
-            param.Set(valueToSet);
+            param.Set(value);
         }
 
         [SupressImportIntoVM]
