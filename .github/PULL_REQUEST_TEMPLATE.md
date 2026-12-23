@@ -10,6 +10,8 @@ Please Note:
 
 ### Purpose
 
+<!-- This repo is public. For security-related changes, describe only what the change does here and in commits. Keep incident details, affected people and known gaps in a private ticket. -->
+
 (FILL ME IN) This section describes why this PR is here. Usually it would include a reference 
 to the tracking task that it is part or all of the solution for.
 
